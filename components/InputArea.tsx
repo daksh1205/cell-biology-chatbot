@@ -1,7 +1,6 @@
 'use client';
-
-import { Send, Loader2 } from 'lucide-react';
-import { KeyboardEvent } from 'react';
+import { Send } from 'lucide-react';
+import { KeyboardEvent, useRef, useEffect } from 'react';
 
 interface InputAreaProps {
     input: string;
@@ -11,6 +10,15 @@ interface InputAreaProps {
 }
 
 export default function InputArea({ input, setInput, onSend, isLoading }: InputAreaProps) {
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    useEffect(() => {
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+        }
+    }, [input]);
+
     const handleKeyPress = (e: KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -21,43 +29,51 @@ export default function InputArea({ input, setInput, onSend, isLoading }: InputA
     };
 
     return (
-        <div className="border-t border-gray-200 bg-white p-4">
-            <div className="max-w-4xl mx-auto flex gap-3 items-end">
-                {/* Input Field */}
-                <div className="flex-1 relative">
+        <div className="bg-white/80 backdrop-blur-xl border-t border-[#E5E5E7] p-6 pb-10">
+            <div className="max-w-3xl mx-auto">
+                <div
+                    className="flex items-center gap-4 bg-white rounded-[28px] border-2 border-[#E5E5E7] transition-all focus-within:border-[#007AFF] focus-within:shadow-lg"
+                    style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.08)', padding: '8px 12px 8px 20px' }}
+                >
                     <textarea
+                        ref={textareaRef}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyPress}
-                        placeholder="Ask me about cells... 🔬"
-                        disabled={isLoading}
+                        placeholder="Ask me about cells..."
                         rows={1}
-                        className="w-full px-4 py-3 pr-12 rounded-2xl border-2 border-gray-200 focus:border-blue-400 focus:outline-none resize-none disabled:bg-gray-50 disabled:cursor-not-allowed transition-colors text-[15px]"
+                        className="flex-1 bg-transparent resize-none text-[17px] leading-relaxed max-h-[200px] min-h-[48px] text-[#1D1D1F] placeholder-[#86868B]"
                         style={{
-                            minHeight: '48px',
-                            maxHeight: '120px',
+                            WebkitTapHighlightColor: 'transparent',
+                            padding: '12px 0',
+                            margin: 0,
+                            border: 'none',
+                            outline: 'none',
+                            boxShadow: 'none'
                         }}
+                        disabled={isLoading}
                     />
+                    <button
+                        onClick={onSend}
+                        disabled={!input.trim() || isLoading}
+                        className={`h-12 w-12 flex items-center justify-center rounded-full transition-all flex-shrink-0 ${!input.trim() || isLoading
+                                ? 'bg-transparent cursor-not-allowed'
+                                : 'bg-[#007AFF] hover:bg-[#0066CC] active:scale-95'
+                            }`}
+                    >
+                        <Send
+                            size={36}
+                            className={!input.trim() || isLoading ? 'text-[#D1D1D6]' : 'text-white'}
+                            strokeWidth={2}
+                            fill="none"
+                        />
+                    </button>
                 </div>
-
-                {/* Send Button */}
-                <button
-                    onClick={onSend}
-                    disabled={!input.trim() || isLoading}
-                    className="flex-shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed text-white flex items-center justify-center transition-all transform hover:scale-105 active:scale-95 shadow-lg disabled:shadow-none"
-                    aria-label="Send message"
-                >
-                    {isLoading ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                    ) : (
-                        <Send className="w-5 h-5" />
-                    )}
-                </button>
-            </div>
-
-            {/* Helper Text */}
-            <div className="max-w-4xl mx-auto mt-2 text-xs text-gray-500 text-center">
-                Press Enter to send, Shift+Enter for new line
+                <div className="text-center mt-4">
+                    <span className="inline-block bg-[#F2F2F7] text-[#86868B] text-[11px] px-4 py-1.5 rounded-full font-semibold uppercase tracking-wider">
+                        Next Generation Biology Tutor
+                    </span>
+                </div>
             </div>
         </div>
     );

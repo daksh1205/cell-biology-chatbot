@@ -1,39 +1,39 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
-
 interface SuggestedQuestionsProps {
     onQuestionClick: (question: string) => void;
 }
 
 const suggestedQuestions = [
-    "What is a cell? 🧬",
-    "What's the difference between plant and animal cells? 🌱",
-    "Tell me about cell organelles 🏭",
-    "What are prokaryotic cells? 🦠",
-    "How do cells work together? 🤝",
-    "Quiz me on cells! 🎯",
+    { emoji: '🔬', text: 'What is a cell?' },
+    { emoji: '🌱', text: 'Plant vs Animal cells' },
+    { emoji: '⚙️', text: 'Cell organelles' },
+    { emoji: '🦠', text: 'Prokaryotic cells' },
+    { emoji: '🤝', text: 'How cells work together' },
+    { emoji: '🎯', text: 'Quiz me!' },
 ];
 
 export default function SuggestedQuestions({ onQuestionClick }: SuggestedQuestionsProps) {
     return (
-        <div className="py-6 px-4 bg-gradient-to-b from-white to-gray-50">
-            <div className="max-w-4xl mx-auto">
-                <div className="flex items-center gap-2 mb-4 justify-center">
-                    <Sparkles className="w-5 h-5 text-purple-500" />
-                    <h3 className="text-sm font-semibold text-gray-700">
+        <div className="py-6 px-6">
+            <div className="max-w-3xl mx-auto">
+                {/* Header */}
+                <div className="text-center mb-4">
+                    <p className="text-[13px] font-medium text-[#6E6E73]">
                         Try asking about:
-                    </h3>
+                    </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {/* Grid of suggestions */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {suggestedQuestions.map((question, index) => (
                         <button
                             key={index}
-                            onClick={() => onQuestionClick(question)}
-                            className="px-4 py-3 bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:to-purple-50 border-2 border-gray-200 hover:border-blue-300 rounded-xl text-sm text-gray-700 hover:text-blue-700 transition-all transform hover:scale-105 active:scale-95 shadow-sm hover:shadow-md text-left font-medium"
+                            onClick={() => onQuestionClick(question.text)}
+                            className="flex items-center gap-2 px-5 py-3 bg-white border border-[#E5E5E7] rounded-full text-left text-[15px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] hover:border-[#D1D1D6] hover:shadow-md transition-all active:scale-95"
                         >
-                            {question}
+                            <span className="text-[18px]">{question.emoji}</span>
+                            <span>{question.text}</span>
                         </button>
                     ))}
                 </div>

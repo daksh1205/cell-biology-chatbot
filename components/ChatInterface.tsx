@@ -5,7 +5,7 @@ import { Message } from '@/lib/types';
 import MessageBubble from '@/components/MessageBubble';
 import InputArea from '@/components/InputArea';
 import SuggestedQuestions from '@/components/SuggestedQuestions';
-import { Microscope, AlertCircle } from 'lucide-react';
+import LoadingIndicator from '@/components/LoadingIndicator';
 
 export default function ChatInterface() {
     const [messages, setMessages] = useState<Message[]>([]);
@@ -14,14 +14,14 @@ export default function ChatInterface() {
     const [error, setError] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Auto-scroll to bottom when new messages arrive
+    // Auto-scroll to bottom when new messages arrive or loading state changes
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     };
 
     useEffect(() => {
         scrollToBottom();
-    }, [messages]);
+    }, [messages, isLoading]);
 
     // Add initial greeting
     useEffect(() => {
@@ -29,7 +29,7 @@ export default function ChatInterface() {
             setMessages([
                 {
                     role: 'assistant',
-                    content: "Hello! 👋 I'm your Cell Biology tutor! I'm here to help you learn all about cells in a fun and easy way.\n\nYou can ask me anything about cells, cell parts, different types of cells, and how they work. I can also quiz you to test your knowledge!\n\nWhat would you like to learn about today? 🔬",
+                    content: "Hello! 👋 I'm your Cell Biology tutor!\n\nI'm here to help you learn all about cells in a fun and easy way. You can ask me anything about cells, cell parts, different types of cells, and how they work.\n\nWhat would you like to learn about today?",
                     timestamp: new Date(),
                 },
             ]);
@@ -89,7 +89,7 @@ export default function ChatInterface() {
             // Add error message to chat
             const errorMessage: Message = {
                 role: 'assistant',
-                content: `Oops! ${err.message || 'Something went wrong. Please try again!'} 😅`,
+                content: `Sorry, something went wrong. Please try again! 🔄`,
                 timestamp: new Date(),
             };
             setMessages((prev) => [...prev, errorMessage]);
@@ -99,70 +99,59 @@ export default function ChatInterface() {
     };
 
     const handleSuggestedQuestion = (question: string) => {
-        // Remove emoji from question for cleaner input
-        const cleanQuestion = question.replace(/[🧬🌱🏭🦠🤝🎯]/g, '').trim();
-        sendMessage(cleanQuestion);
+        sendMessage(question);
     };
 
+    // Only show suggestions when there's only the welcome message
+    const showSuggestions = messages.filter((m) => m.role === 'user').length === 0 && !isLoading;
+
     return (
-        <div className="flex flex-col h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+        <div className="flex flex-col h-screen bg-[#F5F5F7]">
             {/* Header */}
-            <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-10">
-                <div className="max-w-4xl mx-auto px-4 py-4">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                            <Microscope className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                            <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <header className="bg-white border-b border-[#E5E5E7] sticky top-0 z-10">
+                <div className="w-full px-6 md:px-8 lg:px-12 py-5 text-center">
+                    <div className="max-w-5xl mx-auto">
+                        <div className="flex items-center justify-center gap-3 mb-1">
+                            <span className="text-[36px]">🔬</span>
+                            <h1 className="text-[28px] font-semibold text-[#1D1D1F]">
                                 Cell Biology Tutor
                             </h1>
-                            <p className="text-xs text-gray-600">
-                                Learn about cells in a fun way! 🔬
-                            </p>
                         </div>
+                        <p className="text-[15px] text-[#6E6E73]">
+                            Learn about cells in a fun, interactive way
+                        </p>
                     </div>
                 </div>
             </header>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto">
-                <div className="max-w-4xl mx-auto px-4 py-6">
-                    {messages.map((message, index) => (
-                        <MessageBubble key={index} message={message} />
-                    ))}
+            <div className="flex-1 overflow-y-auto custom-scrollbar">
+                <div className="w-full px-6 md:px-8 lg:px-12 py-6 pb-32">
+                    <div className="max-w-5xl mx-auto space-y-6">
+                        {messages.map((message, index) => (
+                            <MessageBubble key={index} message={message} />
+                        ))}
 
-                    {/* Loading Indicator */}
-                    {isLoading && (
-                        <div className="flex gap-3 mb-4">
-                            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
-                                <Microscope className="w-5 h-5 text-white" />
-                            </div>
-                            <div className="bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-md border border-gray-100">
-                                <div className="flex gap-1">
-                                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                        {/* Loading Indicator */}
+                        {isLoading && <LoadingIndicator />}
 
-                    <div ref={messagesEndRef} />
+                        <div ref={messagesEndRef} />
+                    </div>
                 </div>
 
-                {/* Suggested Questions (show only when no user messages yet) */}
-                {messages.filter((m) => m.role === 'user').length === 0 && !isLoading && (
+                {/* Suggested Questions (show only initially) */}
+                {showSuggestions && (
                     <SuggestedQuestions onQuestionClick={handleSuggestedQuestion} />
                 )}
             </div>
 
             {/* Error Display */}
             {error && (
-                <div className="max-w-4xl mx-auto px-4 pb-2">
-                    <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-2 flex items-center gap-2 text-sm text-red-700">
-                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                        <span>{error}</span>
+                <div className="w-full px-6 md:px-8 lg:px-12 pt-6 pb-40">
+                    <div className="max-w-5xl mx-auto">
+                        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2 text-sm text-red-700">
+                            {error}
+                        </div>
                     </div>
                 </div>
             )}
