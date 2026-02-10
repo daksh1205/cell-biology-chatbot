@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cell Biology Learning Chatbot
 
-## Getting Started
+An AI-powered educational chatbot that helps school children (ages 8-14) learn about cell biology through interactive conversations.
 
-First, run the development server:
+## 🚀 Quick Start
 
+### Prerequisites
+- Node.js 18+ installed
+- Google Gemini API key ([Get one here](https://makersuite.google.com/app/apikey))
+
+### Installation
+
+1. **Clone or navigate to the project**
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd cell-biology-chatbot
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Install dependencies** (already done if you just created the project)
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. **Set up environment variables**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a `.env.local` file in the root directory:
+```bash
+GEMINI_API_KEY=your_gemini_api_key_here
+```
 
-## Learn More
+4. **Run the development server**
+```bash
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+5. **Open your browser**
+Navigate to [http://localhost:3000](http://localhost:3000)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📁 Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+cell-biology-chatbot/
+├── app/
+│   ├── page.tsx              # Main chat interface
+│   ├── layout.tsx            # Root layout
+│   ├── globals.css           # Global styles
+│   └── api/
+│       └── chat/
+│           └── route.ts      # Gemini API integration
+├── components/
+│   ├── ChatInterface.tsx     # Main chat component
+│   ├── MessageBubble.tsx     # Message display
+│   ├── InputArea.tsx         # Input field
+│   └── SuggestedQuestions.tsx # Quick start questions
+├── lib/
+│   ├── knowledgeBase.ts      # Cell biology content
+│   ├── systemPrompt.ts       # AI behavior configuration
+│   └── types.ts              # TypeScript types
+└── .env.local                # Environment variables (create this)
+```
 
-## Deploy on Vercel
+## 🎯 Features
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- ✅ AI tutor specialized in cell biology
+- ✅ Age-appropriate explanations (8-14 years)
+- ✅ Interactive quiz mode
+- ✅ Conversation context memory
+- ✅ Mobile-responsive design
+- ✅ Suggested starter questions
+- ✅ Safe content (only from provided knowledge base)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🧪 Example Questions
+
+Try asking:
+- "What is a cell?"
+- "What's the difference between plant and animal cells?"
+- "Tell me about cell organelles"
+- "What are prokaryotic cells?"
+- "Quiz me on cells!"
+
+## 🚀 Deployment to Vercel
+
+1. **Push to GitHub** (if not already done)
+```bash
+git add .
+git commit -m "Initial commit"
+git push origin main
+```
+
+2. **Deploy to Vercel**
+   - Go to [vercel.com](https://vercel.com)
+   - Import your repository
+   - Add environment variable: `GEMINI_API_KEY`
+   - Deploy!
+
+## 🔧 Configuration
+
+### Gemini API Settings
+Located in `app/api/chat/route.ts`:
+- Model: `gemini-1.5-flash`
+- Max tokens: 500
+- Temperature: 0.7
+
+### Customization
+- **Knowledge Base**: Edit `lib/knowledgeBase.ts`
+- **System Prompt**: Modify `lib/systemPrompt.ts`
+- **Styling**: Update `app/globals.css` and component styles
+
+## 📚 Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **AI**: Google Gemini 1.5 Flash API
+- **Icons**: Lucide React
+- **Deployment**: Vercel
+
+## 🛡️ Safety Features
+
+- Only answers questions from the provided knowledge base
+- Gracefully handles out-of-scope questions
+- No external knowledge or hallucinations
+- Age-appropriate content filtering
+
+## 📝 License
+
+MIT
+
+## 🤝 Contributing
+
+This is an educational project. Feel free to fork and customize for your own use!
+
+---
+
+**Made with ❤️ for young learners exploring the amazing world of cells!** 🔬
